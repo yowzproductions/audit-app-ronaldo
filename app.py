@@ -337,7 +337,7 @@ if pagina == "📝 EXECUTAR DTO":
             return out
 
         def texto_pendencias(pend, mapa):
-            return "; ".join(f"**{p}** - {mapa.get(p, '')} ({f}/{t})" for p, f, t in pend)
+            return ", ".join(p for p, f, t in pend)
 
         def progresso(cpf, pads):
             """Devolve (respondidas, total) considerando só as perguntas dos padrões informados."""
@@ -384,7 +384,7 @@ if pagina == "📝 EXECUTAR DTO":
         # Mensagem do último salvamento (a pessoa pode ter saído da lista)
         if st.session_state.get('msg_salvo'):
             _msg = st.session_state.pop('msg_salvo')
-            (st.warning if "Ainda faltam" in _msg else st.success)(_msg)
+            (st.warning if "incompleto" in _msg else st.success)(_msg)
         if st.session_state.get('backup_erro'):
             st.error(f"❌ O último salvamento falhou ({st.session_state.get('backup_erro_msg','')}). "
                      "Nada foi gravado na planilha. Baixe o backup e tente salvar de novo.")
@@ -451,9 +451,9 @@ if pagina == "📝 EXECUTAR DTO":
                     if not reg_aus:
                         pend = pendencias(cpf, pads_orig)
                         if pend and resp_tot > 0:
-                            st.warning(f"⏳ **Faltam {len(pend)} padrão(ões):** " + texto_pendencias(pend, mapa_nomes))
+                            st.warning("⚠️ **Incompleto** — faltam os padrões: " + texto_pendencias(pend, mapa_nomes))
                         elif not pend:
-                            st.success("✅ Todos os padrões desta pessoa estão preenchidos.")
+                            st.success("✅ Completo")
 
                     # ---------- Colaborador ausente ----------
                     if reg_aus:
@@ -555,10 +555,9 @@ if pagina == "📝 EXECUTAR DTO":
                                     gravar_respostas(novos)
                                     pend_dep = pendencias(cpf, pads_orig, extra={(n['Padrao'], str(n['Pergunta']).strip()) for n in novos})
                                     if pend_dep:
-                                        st.session_state['msg_salvo'] = (f"💾 {nome}: salvo ({len(novos)} respostas). "
-                                            f"⚠️ **Ainda faltam {len(pend_dep)} padrão(ões):** " + texto_pendencias(pend_dep, mapa_nomes))
+                                        st.session_state['msg_salvo'] = f"💾 {nome}: salvo. ⚠️ Ainda incompleto ({len(pend_dep)} padrões faltando)."
                                     else:
-                                        st.session_state['msg_salvo'] = f"✅ {nome}: todos os padrões preenchidos e salvos! ({len(novos)} respostas)"
+                                        st.session_state['msg_salvo'] = f"✅ {nome}: completo e salvo!"
                                     st.rerun()
 
                                 except Exception as e:
